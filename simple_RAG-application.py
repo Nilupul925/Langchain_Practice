@@ -1,6 +1,7 @@
 import os
 
 from dotenv import load_dotenv
+from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
@@ -35,3 +36,9 @@ documents = [
         metadata={"source": "island data"},
     ),
 ]
+
+# Initialize the vector store using the documents and embedding model
+vector_store = Chroma.from_documents(
+    documents=documents,
+    embedding=embedding_model,
+)
