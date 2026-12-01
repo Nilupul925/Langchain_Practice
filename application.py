@@ -1,6 +1,7 @@
 import os
 
 from dotenv import load_dotenv
+from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
@@ -24,3 +25,10 @@ prompt = ChatPromptTemplate.from_messages(
         ("user", "{question}"),
     ]
 )
+
+# Output Parser(String)
+parser = StrOutputParser()
+
+# Chain the prompt, LLM and output parser
+chain = prompt | llm | parser
+# This sequence is very important
