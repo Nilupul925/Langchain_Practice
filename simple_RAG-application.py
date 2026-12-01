@@ -1,6 +1,7 @@
 import os
 
 from dotenv import load_dotenv
+from langchain_core.documents import Document
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
 # API key setup
@@ -22,3 +23,15 @@ embedding_model = OpenAIEmbeddings(
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
     check_embedding_ctx_length=False,
 )
+
+# Define a list of documents with content and metadata
+documents = [
+    Document(
+        page_content="My name is John Doe, I am a software engineer with 10 years of experience, I love programming in Python and JavaScript, I have worked on various web development projects.",
+        metadata={"source": "personal data"},
+    ),
+    Document(
+        page_content="The island of Maui is known for its beautiful beaches and volcanic landscapes.",
+        metadata={"source": "island data"},
+    ),
+]
