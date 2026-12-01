@@ -3,6 +3,7 @@ import os
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
 # API key setup
@@ -59,3 +60,20 @@ vector_store = Chroma.from_documents(
 # A retriever from the vector
 retriever = vector_store.as_retriever(search_type="similarity", search_kwargs={"k": 1})
 # K is the number of documents to retrieve based on similarity. In this case, we are retrieving the top 1 most similar document.
+
+# Message template for chatbot
+message = """
+You are an intelligent chatbot. Answer the following question based on provided context only.
+
+{question}
+
+Context:
+{context}
+"""
+
+# Chat prompt template for the chatbot
+prompt = ChatPromptTemplate.from_messages(
+    [
+        ("human", message),
+    ]
+)
