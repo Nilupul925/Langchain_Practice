@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnablePassthrough
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
 # API key setup
@@ -77,3 +78,11 @@ prompt = ChatPromptTemplate.from_messages(
         ("human", message),
     ]
 )
+
+# Chain the prompt, retriever, and LLM together
+chain = {"context": retriever, "question": RunnablePassthrough()} | prompt | llm
+# RunnablePassthrough is used to pass the question directly to the prompt without any modification.
+
+# To test
+response = chain.invoke("what about my name?")
+print(f"AI: {response.content}")
