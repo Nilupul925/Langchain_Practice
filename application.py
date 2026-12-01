@@ -32,3 +32,7 @@ parser = StrOutputParser()
 # Chain the prompt, LLM and output parser
 chain = prompt | llm | parser
 # This sequence is very important
+
+question = "What is generative ai"
+response = chain.invoke({"question": question})
+print(response)
