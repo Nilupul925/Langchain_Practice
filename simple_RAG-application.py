@@ -42,3 +42,16 @@ vector_store = Chroma.from_documents(
     documents=documents,
     embedding=embedding_model,
 )
+
+# Directly query the vector store for similar documents based on a query
+
+# results = vector_store.similarity_search("what about landscapes?")
+# for result in results:
+#     print(f"Content: {result.page_content}, Metadata: {result.metadata}")
+
+# Use the embedding model to embed the query and then perform a similarity search
+
+# query_embedding = embedding_model.embed_query("what about landscapes?")
+# results = vector_store.similarity_search_by_vector(query_embedding)
+# for result in results:
+#     print(f"Content: {result.page_content}, Metadata: {result.metadata}")
