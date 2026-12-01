@@ -55,3 +55,7 @@ vector_store = Chroma.from_documents(
 # results = vector_store.similarity_search_by_vector(query_embedding)
 # for result in results:
 #     print(f"Content: {result.page_content}, Metadata: {result.metadata}")
+
+# A retriever from the vector
+retriever = vector_store.as_retriever(search_type="similarity", search_kwargs={"k": 1})
+# K is the number of documents to retrieve based on similarity. In this case, we are retrieving the top 1 most similar document.
