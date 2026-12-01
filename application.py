@@ -1,8 +1,9 @@
 import os
 
 from dotenv import load_dotenv
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.output_parsers import StrOutputParser
-from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_openai import ChatOpenAI
 
 # API key setup
@@ -21,18 +22,37 @@ llm = ChatOpenAI(
 # Prompt template
 prompt = ChatPromptTemplate.from_messages(
     [
-        ("system", "You are an intelligent chatbot. Answer the following question."),
-        ("user", "{question}"),
+        SystemMessage(
+            content="You are an intelligent chatbot. Answer the following question."
+        ),
+        MessagesPlaceholder(variable_name="history"),
+        MessagesPlaceholder(variable_name="question"),
+        # MessagesPlaceholder want array
     ]
 )
 
 # Output Parser(String)
 parser = StrOutputParser()
 
+# Conversation history (Array for memory)
+history = []
+
 # Chain the prompt, LLM and output parser
 chain = prompt | llm | parser
 # This sequence is very important
 
-question = "What is generative ai"
-response = chain.invoke({"question": question})
-print(response)
+while True:
+    question = input("User: ")
+
+    if question != "bye":
+
+        response = chain.invoke(
+            {"history": history, "question": [HumanMessage(content=question)]}
+        )
+
+        history.extend([HumanMessage(content=question), AIMessage(content=response)])
+
+        print(f"AI: {response}")
+    else:
+        print("AI: Good Day...")
+        break
