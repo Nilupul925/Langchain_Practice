@@ -1,6 +1,7 @@
 import os
 
 from dotenv import load_dotenv
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
 # API key setup
@@ -14,4 +15,12 @@ llm = ChatOpenAI(
     # Read gemini api using openai sdk
     model="gemini-3.5-flash-lite",
     temperature=0,
+)
+
+# Prompt template
+prompt = ChatPromptTemplate.from_messages(
+    [
+        ("system", "You are an intelligent chatbot. Answer the following question."),
+        ("user", "{question}"),
+    ]
 )
