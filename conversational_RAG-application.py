@@ -1,7 +1,9 @@
 import os
 
 from dotenv import load_dotenv
+from langchain_chroma import Chroma
 from langchain_community.document_loaders import PyPDFLoader
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
@@ -37,3 +39,29 @@ text_splitter = RecursiveCharacterTextSplitter(chunk_size=400, chunk_overlap=50)
 chunks = text_splitter.split_documents(pdf_data)
 
 # print(len(chunks)) = 20 Number of chunks in the PDF
+
+# Setup the vector store using the documents and embedding model
+vector_store = Chroma.from_documents(
+    documents=chunks,
+    embedding=embedding_model,
+)
+
+# A retriever from the vector store
+retriever = vector_store.as_retriever(search_type="similarity", search_kwargs={"k": 1})
+
+# System prompt for the LLM
+system_prompt = """
+You are an intelligent chatbot. Answer the following question based on provided context only.
+If you don't know the answer, say "I don't know" and do not make up an answer.
+
+Context: {context}
+"""
+# Create a prompt template for the LLM
+prompt = ChatPromptTemplate.from_messages(
+    [
+        ("system", system_prompt),
+        ("human", "{user_input}"),
+    ]
+)
+
+print(prompt)
