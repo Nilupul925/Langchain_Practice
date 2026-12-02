@@ -1,4 +1,5 @@
 from langchain_community.document_loaders import (
+    BSHTMLLoader,
     CSVLoader,
     DirectoryLoader,
     PyPDFDirectoryLoader,
@@ -44,4 +45,11 @@ loader_csv = CSVLoader("data/example_csv_file.csv")
 csv_data = loader_csv.load()
 print("*" * 50)
 print(csv_data[0].page_content)
+print("*" * 50)
+
+# Initialize the BSHTMLLoader with the path to the HTML file
+loader_html = BSHTMLLoader("data/example_html_file.html")
+html_data = loader_html.load()
+print("*" * 50)
+print(html_data[0].page_content)
 print("*" * 50)
