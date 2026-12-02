@@ -2,10 +2,16 @@ import os
 
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
-from langchain_classic.chains import create_retrieval_chain
+from langchain_classic.chains import (
+    create_history_aware_retriever,
+    create_retrieval_chain,
+)
 from langchain_classic.chains.combine_documents import create_stuff_documents_chain
+from langchain_community.chat_message_histories import ChatMessageHistory
 from langchain_community.document_loaders import PyPDFLoader
-from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.chat_history import BaseChatMessageHistory
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
@@ -51,6 +57,19 @@ vector_store = Chroma.from_documents(
 # A retriever from the vector store
 retriever = vector_store.as_retriever(search_type="similarity", search_kwargs={"k": 1})
 
+# History awareness: To maintain the context of the conversation, we can use a history-aware retriever. This allows the model to consider previous interactions when generating responses. We can implement this by using a memory mechanism that stores past queries and responses.
+contextualize_system_prompt = "Using chat history and the latest user question, just reformulate question if needed and otherwise return it as is"
+contextualize_prompt = ChatPromptTemplate.from_messages(
+    [
+        ("system", contextualize_system_prompt),
+        MessagesPlaceholder("chat_history"),
+        ("human", "{input}"),
+    ]
+)
+history_aware_retriever = create_history_aware_retriever(
+    llm, retriever, contextualize_prompt
+)
+
 # System prompt for the LLM
 system_prompt = """
 You are an intelligent chatbot. Answer the following question based on provided context only.
@@ -62,7 +81,8 @@ Context: {context}
 prompt = ChatPromptTemplate.from_messages(
     [
         ("system", system_prompt),
-        ("human", "{user_input}"),
+        MessagesPlaceholder("chat_history"),
+        ("human", "{input}"),
     ]
 )
 
@@ -70,4 +90,24 @@ prompt = ChatPromptTemplate.from_messages(
 # 1. Create a RetrievalQA chain using the LLM, retriever, and prompt template
 qa_chain = create_stuff_documents_chain(llm, prompt)
 # 2. Create a RAG chain
-rag_chain = create_retrieval_chain(retriever, qa_chain)
+rag_chain = create_retrieval_chain(history_aware_retriever, qa_chain)
+
+# Store the session histories
+store = {}
+
+
+# Get the session history for a specific session_id
+def get_session_history(session_id: str) -> BaseChatMessageHistory:
+    if session_id not in store:
+        store[session_id] = ChatMessageHistory()
+    return store[session_id]
+
+
+# 3. Conversational RAG chain with session history
+conversational_rag_chain = RunnableWithMessageHistory(
+    rag_chain,
+    get_session_history,
+    input_messages_key="input",
+    history_messages_key="chat_history",
+    output_messages_key="answer",
+)
