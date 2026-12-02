@@ -2,6 +2,8 @@ import os
 
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
+from langchain_classic.chains import create_retrieval_chain
+from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
@@ -64,4 +66,8 @@ prompt = ChatPromptTemplate.from_messages(
     ]
 )
 
-print(prompt)
+# Create RetrievalQA chain using the LLM, retriever, and prompt template
+# 1. Create a RetrievalQA chain using the LLM, retriever, and prompt template
+qa_chain = create_stuff_documents_chain(llm, prompt)
+# 2. Create a RAG chain
+rag_chain = create_retrieval_chain(retriever, qa_chain)
